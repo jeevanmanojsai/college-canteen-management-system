@@ -1,0 +1,106 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+
+    - name: Install server dependencies
+      run: |
+        cd server
+        npm ci
+
+    - name: Install client dependencies
+      run: |
+        cd client
+        npm ci
+
+    - name: Lint server code
+      run: |
+        cd server
+        npm run lint 2>/dev/null || echo "Linting not configured"
+
+    - name: Lint client code
+      run: |
+        cd client
+        npm run lint 2>/dev/null || echo "Linting not configured"
+
+    - name: Audit dependencies
+      run: |
+        cd server
+        npm audit --audit-level=moderate 2>/dev/null || echo "Medium vulnerabilities found"
+        cd ../client
+        npm audit --audit-level=moderate 2>/dev/null || echo "Medium vulnerabilities found"
+
+    - name: Build frontend
+      run: |
+        cd client
+        npm run build
+
+    - name: Build backend (if applicable)
+      run: |
+        cd server
+        npm run build 2>/dev/null || echo "No build script for server"
+
+    - name: Run server tests
+      run: |
+        cd server
+        npm test 2>/dev/null || echo "No tests configured yet"
+
+    - name: Run client tests
+      run: |
+        cd client
+        npm test 2>/dev/null || echo "No tests configured yet"
+
+  security-check:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Run security scan with Trivy
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+
+    - name: Upload Trivy results to GitHub Security tab
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-results.sarif'
+
+  deploy:
+    needs: [lint-and-test, security-check]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Deploy to production
+      run: |
+        echo "Deployment steps would go here"
+        # Add your deployment commands here

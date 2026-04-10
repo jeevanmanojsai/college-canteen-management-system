@@ -1,0 +1,71 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Production
+dist
+build
+frontend/build
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Testing
+coverage
+.nyc_output
+
+# OS files
+Thumbs.db
+.DS_Store
+ehthumbs.db
+
+# Database
+*.db
+*.sqlite
+dump.rdb
+
+# Build files
+dist/
+build/
+
+# Editor backups
+*.orig
+*~
+
+# Package manager
+yarn.lock
+package-lock.json
+pnpm-lock.yaml
+
+# Misc
+.cache
+.eslintcache
